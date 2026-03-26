@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Linear Ticket - Registro de Usuario</title>
+<style>
+  body { font-family: var(--font-sans, sans-serif); background: transparent; margin: 0; padding: 1rem 0; color: var(--color-text-primary, #1a1a1a); }
+  .container { max-width: 680px; margin: 0 auto; padding: 0 1rem; }
+  .status-row { display: flex; align-items: center; gap: 10px; margin-bottom: 1.2rem; }
+  .badge { font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 5px; }
+  .badge-todo { background: var(--color-background-secondary, #f3f3f0); color: var(--color-text-secondary, #555); border: 1px solid var(--color-border-tertiary, #ddd); }
+  .badge-feature { background: #E6F1FB; color: #0C447C; border: 1px solid #B5D4F4; }
+  .badge-high { background: #FAECE7; color: #993C1D; border: 1px solid #F5C4B3; }
+  h1 { font-size: 20px; font-weight: 500; margin: 0 0 0.5rem; line-height: 1.4; }
+  .meta { display: flex; flex-wrap: wrap; gap: 20px; font-size: 13px; color: var(--color-text-secondary, #666); margin-bottom: 1.4rem; border-bottom: 1px solid var(--color-border-tertiary, #e5e5e5); padding-bottom: 1rem; }
+  .meta span { display: flex; align-items: center; gap: 5px; }
+  .section-title { font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-tertiary, #999); margin: 1.2rem 0 0.5rem; }
+  .description { font-size: 14px; line-height: 1.7; color: var(--color-text-primary); margin-bottom: 0.5rem; }
+  .gherkin-block { background: var(--color-background-secondary, #f6f6f3); border-left: 3px solid #534AB7; border-radius: 0 8px 8px 0; padding: 14px 16px; font-family: var(--font-mono, monospace); font-size: 13px; line-height: 1.8; color: var(--color-text-primary); margin: 0.5rem 0 1rem; white-space: pre; }
+  .keyword { color: #534AB7; font-weight: 500; }
+  .subtasks { list-style: none; padding: 0; margin: 0.5rem 0 1rem; }
+  .subtasks li { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--color-border-tertiary, #eee); font-size: 14px; }
+  .subtasks li:last-child { border-bottom: none; }
+  .checkbox { width: 16px; height: 16px; border: 1.5px solid var(--color-border-secondary, #bbb); border-radius: 4px; flex-shrink: 0; margin-top: 1px; }
+  .actions { display: flex; gap: 10px; margin-top: 1.5rem; flex-wrap: wrap; }
+  .btn { font-size: 13px; font-weight: 500; padding: 8px 18px; border-radius: 8px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: opacity 0.15s; }
+  .btn:hover { opacity: 0.85; }
+  .btn-primary { background: #534AB7; color: #fff; }
+  .btn-secondary { background: var(--color-background-secondary, #f3f3f0); color: var(--color-text-primary); border: 1px solid var(--color-border-secondary, #ddd); }
+  .success-msg { display: none; margin-top: 1rem; background: #EAF3DE; color: #27500A; border: 1px solid #C0DD97; border-radius: 8px; padding: 12px 16px; font-size: 14px; align-items: center; gap: 8px; }
+  .success-msg.visible { display: flex; }
+  .ticket-id { font-family: var(--font-mono, monospace); font-size: 12px; color: var(--color-text-tertiary, #aaa); margin-left: auto; }
+  .loading { display: none; font-size: 13px; color: var(--color-text-secondary); align-items: center; gap: 8px; margin-top: 0.8rem; }
+  .loading.visible { display: flex; }
+  .spinner { width: 14px; height: 14px; border: 2px solid var(--color-border-secondary, #ddd); border-top-color: #534AB7; border-radius: 50%; animation: spin 0.7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="status-row">
+    <span class="badge badge-todo">⬜ Todo</span>
+    <span class="badge badge-feature">Feature</span>
+    <span class="badge badge-high">⬆ High priority</span>
+    <span class="ticket-id">GTA-001</span>
+  </div>
+
+  <h1>User registration — account creation flow</h1>
+
+  <div class="meta">
+    <span>📁 Gestor de Tareas Inteligente</span>
+    <span>👤 Unassigned</span>
+    <span>🗓 Sprint 1</span>
+    <span>🏷 auth · onboarding</span>
+  </div>
+
+  <div class="section-title">Description</div>
+  <p class="description">
+    As a new user, I want to register an account with valid credentials so that I can access the task manager and start organizing my work.
+  </p>
+
+  <div class="section-title">Acceptance criteria (Gherkin)</div>
+  <div class="gherkin-block"><span class="keyword">Feature:</span> Registro de usuario
+
+  <span class="keyword">Scenario:</span> Registro exitoso
+    <span class="keyword">Given</span> que el usuario ingresa datos válidos
+    <span class="keyword">When</span>  envía el formulario de registro
+    <span class="keyword">Then</span>  la cuenta es creada correctamente
+    <span class="keyword">And</span>   el usuario puede iniciar sesión</div>
+
+  <div class="section-title">Subtasks</div>
+  <ul class="subtasks">
+    <li><span class="checkbox"></span>Design and implement the registration form (name, email, password)</li>
+    <li><span class="checkbox"></span>Add client-side validation (required fields, email format, password strength)</li>
+    <li><span class="checkbox"></span>Implement server-side endpoint POST /auth/register</li>
+    <li><span class="checkbox"></span>Hash and securely store password (bcrypt)</li>
+    <li><span class="checkbox"></span>Return success response and auto-login or redirect to login</li>
+    <li><span class="checkbox"></span>Display meaningful error messages on invalid input</li>
+    <li><span class="checkbox"></span>Write unit and integration tests for the registration flow</li>
+  </ul>
+
+  <div class="actions">
+    <button class="btn btn-primary" onclick="createTicket()">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 1v14M1 8h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      Create ticket in Linear
+    </button>
+    <button class="btn btn-secondary" onclick="copyMarkdown()">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="3" y="3" width="9" height="11" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="5" y="1" width="9" height="11" rx="1.5" stroke="currentColor" stroke-width="1.5" fill="var(--color-background-secondary, #f6f6f3)"/></svg>
+      Copy as Markdown
+    </button>
+  </div>
+
+  <div class="loading" id="loading">
+    <span class="spinner"></span>
+    Creating ticket in Linear…
+  </div>
+
+  <div class="success-msg" id="success-msg">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="#27500A" stroke-width="1.5"/><path d="M4.5 8.5l2.5 2.5 4-5" stroke="#27500A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span id="success-text">Ticket created successfully in Linear.</span>
+  </div>
+</div>
+
+<script>
+async function createTicket() {
+  const loading = document.getElementById('loading');
+  const successMsg = document.getElementById('success-msg');
+  const successText = document.getElementById('success-text');
+  successMsg.classList.remove('visible');
+  loading.classList.add('visible');
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        system: "You are a project management assistant. When asked to create a Linear ticket, use the Linear MCP tool to create it. Respond only with a JSON object: {\"success\": true, \"ticketId\": \"<id>\", \"url\": \"<url>\"} or {\"success\": false, \"error\": \"<reason>\"}. No extra text.",
+        messages: [{
+          role: "user",
+          content: "Create a Linear ticket with the following details:\n\nTitle: User registration — account creation flow\n\nDescription:\nAs a new user, I want to register an account with valid credentials so that I can access the task manager and start organizing my work.\n\n**Acceptance criteria (Gherkin):**\n```\nFeature: Registro de usuario\n\n  Scenario: Registro exitoso\n    Given que el usuario ingresa datos válidos\n    When  envía el formulario de registro\n    Then  la cuenta es creada correctamente\n    And   el usuario puede iniciar sesión\n```\n\n**Subtasks:**\n- Design and implement the registration form (name, email, password)\n- Add client-side validation (required fields, email format, password strength)\n- Implement server-side endpoint POST /auth/register\n- Hash and securely store password (bcrypt)\n- Return success response and auto-login or redirect to login\n- Display meaningful error messages on invalid input\n- Write unit and integration tests for the registration flow\n\nPriority: High\nLabels: auth, onboarding"
+        }],
+        mcp_servers: [{
+          type: "url",
+          url: "https://mcp.linear.app/mcp",
+          name: "linear-mcp"
+        }]
+      })
+    });
+
+    const data = await response.json();
+    loading.classList.remove('visible');
+
+    // Try to extract structured result from any text block
+    const textBlocks = (data.content || []).filter(b => b.type === "text").map(b => b.text).join("\n");
+    let result = null;
+    try {
+      const clean = textBlocks.replace(/```json|```/g, "").trim();
+      result = JSON.parse(clean);
+    } catch(_) {}
+
+    if (result && result.success) {
+      successText.textContent = `Ticket created: ${result.ticketId || ""}${result.url ? " — " + result.url : ""}`;
+      successMsg.classList.add('visible');
+    } else if (result && !result.success) {
+      successMsg.style.background = '#FCEBEB';
+      successMsg.style.color = '#A32D2D';
+      successMsg.style.borderColor = '#F7C1C1';
+      successText.textContent = `Error: ${result.error || "Could not create ticket."}`;
+      successMsg.classList.add('visible');
+    } else {
+      // MCP may have acted without structured JSON — check for tool use blocks
+      const toolResults = (data.content || []).filter(b => b.type === "mcp_tool_result");
+      if (toolResults.length > 0) {
+        successText.textContent = "Ticket created successfully in Linear.";
+        successMsg.classList.add('visible');
+      } else {
+        successMsg.style.background = '#FCEBEB';
+        successMsg.style.color = '#A32D2D';
+        successMsg.style.borderColor = '#F7C1C1';
+        successText.textContent = "Could not confirm ticket creation. Check your Linear workspace.";
+        successMsg.classList.add('visible');
+      }
+    }
+  } catch(err) {
+    loading.classList.remove('visible');
+    successMsg.style.background = '#FCEBEB';
+    successMsg.style.color = '#A32D2D';
+    successMsg.style.borderColor = '#F7C1C1';
+    successText.textContent = "Network error: " + err.message;
+    successMsg.classList.add('visible');
+  }
+}
+
+function copyMarkdown() {
+  const md = `## User registration — account creation flow
+
+**Priority:** High  
+**Labels:** auth · onboarding  
+**Sprint:** 1  
+
+### Description
+As a new user, I want to register an account with valid credentials so that I can access the task manager and start organizing my work.
+
+### Acceptance criteria (Gherkin)
+\`\`\`gherkin
+Feature: Registro de usuario
+
+  Scenario: Registro exitoso
+    Given que el usuario ingresa datos válidos
+    When  envía el formulario de registro
+    Then  la cuenta es creada correctamente
+    And   el usuario puede iniciar sesión
+\`\`\`
+
+### Subtasks
+- [ ] Design and implement the registration form (name, email, password)
+- [ ] Add client-side validation (required fields, email format, password strength)
+- [ ] Implement server-side endpoint POST /auth/register
+- [ ] Hash and securely store password (bcrypt)
+- [ ] Return success response and auto-login or redirect to login
+- [ ] Display meaningful error messages on invalid input
+- [ ] Write unit and integration tests for the registration flow
+`;
+  navigator.clipboard.writeText(md).then(() => {
+    const btn = document.querySelector('.btn-secondary');
+    const orig = btn.innerHTML;
+    btn.innerHTML = '✓ Copied!';
+    setTimeout(() => { btn.innerHTML = orig; }, 2000);
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "DevApplication",
+            "request": "launch",
+            "mainClass": "com.languageiaapp.dev.DevApplication",
+            "projectName": "dev"
+        },
+        {
+            "type": "java",
+            "name": "Launch Current File",
+            "request": "launch",
+            "mainClass": "${file}",
+            "vmArgs": "--module-path ${env:PATH_TO_FX} --add-modules javafx.controls"
+        }
+    ]
+}

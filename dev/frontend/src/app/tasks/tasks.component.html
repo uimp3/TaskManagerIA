@@ -1,0 +1,104 @@
+<div class="container">
+  <h2>Mis tareas</h2>
+
+  <section class="create">
+    <h3>Crear tarea</h3>
+
+    <form [formGroup]="taskForm" (ngSubmit)="submitCreate()">
+      <div class="field">
+        <label for="title">Título *</label>
+        <input
+          id="title"
+          type="text"
+          formControlName="title"
+          maxlength="120"
+          [class.invalid]="titleControl.touched && titleControl.invalid"
+          placeholder="Ej: Comprar leche"
+        />
+        @if (titleControl.touched && titleControl.hasError('required')) {
+          <div class="form-error">El título es requerido.</div>
+        }
+        @if (titleControl.touched && titleControl.hasError('maxlength')) {
+          <div class="form-error">El título supera el máximo de 120 caracteres.</div>
+        }
+      </div>
+
+      <div class="field">
+        <label for="description">Descripción</label>
+        <textarea
+          id="description"
+          formControlName="description"
+          maxlength="2000"
+          placeholder="Opcional"
+        ></textarea>
+      </div>
+
+      <div class="field">
+        <label for="priority">Prioridad</label>
+        <select id="priority" formControlName="priority">
+          <option value="none">none</option>
+          <option value="low">low</option>
+          <option value="medium">medium</option>
+          <option value="high">high</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="dueDate">Fecha límite</label>
+        <input id="dueDate" type="date" formControlName="dueDate" />
+      </div>
+
+      @if (createError()) {
+        <div class="form-error">{{ createError() }}</div>
+      }
+      @if (createSuccess()) {
+        <div class="form-success">{{ createSuccess() }}</div>
+      }
+
+      <button type="submit" [disabled]="createLoading() || taskForm.invalid">
+        @if (createLoading()) { Creando... } @else { Crear }
+      </button>
+    </form>
+  </section>
+
+  @if (loading()) {
+    <p>Cargando...</p>
+  } @else if (error()) {
+    <p class="error">{{ error() }}</p>
+  } @else if (tasks().length === 0) {
+    <p>No tienes tareas todavía.</p>
+  } @else {
+    <ul class="task-list">
+      @for (task of tasks(); track task.id) {
+        <li class="task-item">
+          <div class="title">
+            {{ task.title }}
+          </div>
+          <div class="meta">
+            <span class="badge status">{{ task.status }}</span>
+            <span class="badge priority">{{ task.priority }}</span>
+            @if (task.dueDate) {
+              <span class="due">Vence: {{ task.dueDate }}</span>
+            }
+          </div>
+
+          <div class="actions">
+            <button (click)="generateSubtasksFor(task)">
+              Generar subtareas
+            </button>
+            <button (click)="generateSubtasksFor(task, true)">
+              Generar con IA
+            </button>
+            @if (subtasksLoading()[task.id]) {
+              <span>Generando...</span>
+            }
+            @if (subtasksError()[task.id]) {
+              <div class="form-error">{{ subtasksError()[task.id] }}</div>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</div>
+

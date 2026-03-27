@@ -1,0 +1,105 @@
+.container {
+  padding: 1rem;
+}
+
+.create {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.create h3 {
+  margin-top: 0;
+  margin-bottom: 0.75rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+}
+
+input.invalid,
+textarea.invalid {
+  border-color: #b00020;
+}
+
+input,
+textarea,
+select {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.form-error {
+  color: #b00020;
+  margin-top: -0.35rem;
+  margin-bottom: 0.75rem;
+}
+
+.form-success {
+  color: #1b5e20;
+  margin-top: -0.35rem;
+  margin-bottom: 0.75rem;
+}
+
+button {
+  padding: 0.6rem 0.9rem;
+  border-radius: 10px;
+  border: 0;
+  background: #534ab7;
+  color: #fff;
+  font-weight: 600;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.error {
+  color: #b00020;
+}
+
+.task-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.task-item {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+}
+
+.title {
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.badge {
+  font-size: 0.75rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 999px;
+  background: #f3f4f6;
+}
+
+.due {
+  font-size: 0.75rem;
+  color: #374151;
+}
+

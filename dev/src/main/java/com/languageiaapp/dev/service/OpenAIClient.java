@@ -32,7 +32,7 @@ public class OpenAIClient {
         }
 
         try {
-            String prompt = "Given the following task description, return a JSON array of short subtask titles (strings) that capture actionable steps. Example output: [\"Buy milk\", \"Go to store\"]\n\nDescription: \"" + description + "\"\n\nOnly output valid JSON array of strings.";
+            String prompt = "Act as a software development assistant specialized in task decomposition. Given the following task description, Your goal: Analyze the provided description and break it down into atomic, clear, and brief subtasks (strings) that capture actionable steps. Each element in the list must be a simple String representing a single action. Example output: [\"Buy milk\", \"Go to store\"]\n\nthis is the task Description: \"" + description + "\"\n\nOnly output valid JSON array of strings.";
 
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);

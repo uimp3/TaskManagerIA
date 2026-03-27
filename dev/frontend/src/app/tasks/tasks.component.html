@@ -81,6 +81,21 @@
               <span class="due">Vence: {{ task.dueDate }}</span>
             }
           </div>
+
+          <div class="actions">
+            <button (click)="generateSubtasksFor(task)">
+              Generar subtareas
+            </button>
+            <button (click)="generateSubtasksFor(task, true)">
+              Generar con IA
+            </button>
+            @if (subtasksLoading()[task.id]) {
+              <span>Generando...</span>
+            }
+            @if (subtasksError()[task.id]) {
+              <div class="form-error">{{ subtasksError()[task.id] }}</div>
+            }
+          </div>
         </li>
       }
     </ul>

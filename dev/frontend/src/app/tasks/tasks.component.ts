@@ -21,6 +21,9 @@ export class TasksComponent implements OnInit {
   readonly createError = signal<string | null>(null);
   readonly createSuccess = signal<string | null>(null);
 
+  readonly subtasksLoading = signal<Record<number, boolean>>({});
+  readonly subtasksError = signal<Record<number, string | null>>({});
+
   readonly taskForm: FormGroup;
 
   constructor(
@@ -91,6 +94,29 @@ export class TasksComponent implements OnInit {
         // eslint-disable-next-line no-console
         console.error(err);
         this.createError.set('No se pudo crear la tarea.');
+      }
+    });
+  }
+
+  generateSubtasksFor(task: Task, useAi: boolean = false): void {
+    const map = { ...this.subtasksLoading() };
+    map[task.id] = true;
+    this.subtasksLoading.set(map);
+    this.subtasksError.set({ ...this.subtasksError(), [task.id]: null });
+
+    this.tasksService.generateSubtasks(task.id, useAi).subscribe({
+      next: (created) => {
+        // prepend created subtasks so they appear at top
+        this.tasks.set([...created, ...this.tasks()]);
+        map[task.id] = false;
+        this.subtasksLoading.set(map);
+      },
+      error: (err) => {
+        map[task.id] = false;
+        this.subtasksLoading.set(map);
+        // eslint-disable-next-line no-console
+        console.error(err);
+        this.subtasksError.set({ ...this.subtasksError(), [task.id]: 'No se pudieron generar subtareas.' });
       }
     });
   }

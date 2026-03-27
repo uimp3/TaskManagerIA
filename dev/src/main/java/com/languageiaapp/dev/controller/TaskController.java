@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
@@ -35,6 +37,12 @@ public class TaskController {
 	@GetMapping
 	public ResponseEntity<List<TaskResponse>> listTasks() {
 		return ResponseEntity.ok(taskService.listTasks());
+	}
+
+	@PostMapping("/{id}/subtasks")
+	public ResponseEntity<List<TaskResponse>> generateSubtasks(@PathVariable("id") Long id, @RequestParam(value = "ai", required = false, defaultValue = "false") boolean ai) {
+		List<TaskResponse> subtasks = taskService.generateSubtasks(id, ai);
+		return ResponseEntity.status(HttpStatus.CREATED).body(subtasks);
 	}
 }
 

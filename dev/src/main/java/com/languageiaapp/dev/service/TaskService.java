@@ -13,72 +13,129 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class TaskService {
 
-	private final TaskRepository taskRepository;
-	private final UserRepository userRepository;
-	private final FixedUserContext fixedUserContext;
+    private final TaskRepository taskRepository;
+    private final UserRepository userRepository;
+    private final FixedUserContext fixedUserContext;
+    private final OpenAIClient openAIClient;
 
-	public TaskService(TaskRepository taskRepository, UserRepository userRepository, FixedUserContext fixedUserContext) {
-		this.taskRepository = taskRepository;
-		this.userRepository = userRepository;
-		this.fixedUserContext = fixedUserContext;
-	}
+    public TaskService(TaskRepository taskRepository, UserRepository userRepository, FixedUserContext fixedUserContext, OpenAIClient openAIClient) {
+        this.taskRepository = taskRepository;
+        this.userRepository = userRepository;
+        this.fixedUserContext = fixedUserContext;
+        this.openAIClient = openAIClient;
+    }
 
-	private User getOrCreateFixedUser() {
-		UUID userId = fixedUserContext.getUserId();
-		return userRepository.findById(userId)
-				.orElseGet(() -> userRepository.save(new User(userId, fixedUserContext.getEmail())));
-	}
+    private User getOrCreateFixedUser() {
+        UUID userId = fixedUserContext.getUserId();
+        return userRepository.findById(userId)
+                .orElseGet(() -> userRepository.save(new User(userId, fixedUserContext.getEmail())));
+    }
 
-	@Transactional
-	public TaskResponse createTask(CreateTaskRequest request) {
-		User user = getOrCreateFixedUser();
+    @Transactional
+    public TaskResponse createTask(CreateTaskRequest request) {
+        User user = getOrCreateFixedUser();
 
-		TaskPriority priority = request.priority() != null ? request.priority() : TaskPriority.NONE;
-		LocalDate dueDate = request.dueDate();
+        TaskPriority priority = request.priority() != null ? request.priority() : TaskPriority.NONE;
+        LocalDate dueDate = request.dueDate();
 
-		Task task = new Task(
-				user,
-				request.title(),
-				request.description(),
-				priority,
-				TaskStatus.PENDING,
-				dueDate
-		);
+        Task task = new Task(
+                user,
+                request.title(),
+                request.description(),
+                priority,
+                TaskStatus.PENDING,
+                dueDate
+        );
 
-		Task saved = taskRepository.save(task);
+        Task saved = taskRepository.save(task);
 
-		return new TaskResponse(
-				saved.getId(),
-				saved.getTitle(),
-				saved.getDescription(),
-				saved.getPriority(),
-				saved.getStatus(),
-				saved.getDueDate(),
-				saved.getCreatedAt()
-		);
-	}
+        return new TaskResponse(
+                saved.getId(),
+                saved.getTitle(),
+                saved.getDescription(),
+                saved.getPriority(),
+                saved.getStatus(),
+                saved.getDueDate(),
+                saved.getCreatedAt()
+        );
+    }
 
-	@Transactional(readOnly = true)
-	public List<TaskResponse> listTasks() {
-		User user = getOrCreateFixedUser();
-		return taskRepository.findByUser_IdOrderByCreatedAtDesc(user.getId())
-				.stream()
-				.map(saved -> new TaskResponse(
-						saved.getId(),
-						saved.getTitle(),
-						saved.getDescription(),
-						saved.getPriority(),
-						saved.getStatus(),
-						saved.getDueDate(),
-						saved.getCreatedAt()
-				))
-				.toList();
-	}
+    @Transactional(readOnly = true)
+    public List<TaskResponse> listTasks() {
+        User user = getOrCreateFixedUser();
+        return taskRepository.findByUser_IdOrderByCreatedAtDesc(user.getId())
+                .stream()
+                .map(saved -> new TaskResponse(
+                        saved.getId(),
+                        saved.getTitle(),
+                        saved.getDescription(),
+                        saved.getPriority(),
+                        saved.getStatus(),
+                        saved.getDueDate(),
+                        saved.getCreatedAt()
+                ))
+                .toList();
+    }
+
+    @Transactional
+    public List<TaskResponse> generateSubtasks(Long parentId) {
+        return generateSubtasks(parentId, false);
+    }
+
+    @Transactional
+    public List<TaskResponse> generateSubtasks(Long parentId, boolean useAI) {
+        // Find parent; if not found, throw IllegalArgumentException
+        Task parent = taskRepository.findById(parentId)
+                .orElseThrow(() -> new IllegalArgumentException("Task not found"));
+
+        String description = parent.getDescription();
+        if (description == null || description.isBlank()) {
+            return List.of();
+        }
+
+        List<String> titles;
+        if (useAI) {
+            List<String> aiResult = openAIClient.extractSubtaskTitles(description);
+            titles = aiResult == null || aiResult.isEmpty() ? Arrays.stream(description.split("[\\n\\r;\\.]+"))
+                    .map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toList()) : aiResult;
+        } else {
+            titles = Arrays.stream(description.split("[\\n\\r;\\.]+"))
+                    .map(String::trim)
+                    .filter(s -> !s.isEmpty())
+                    .collect(Collectors.toList());
+        }
+
+        if (titles.isEmpty()) {
+            return List.of();
+        }
+
+        User user = getOrCreateFixedUser();
+
+        List<Task> subtasks = titles.stream()
+                .map(title -> new Task(user, title, null, TaskPriority.NONE, TaskStatus.PENDING, null))
+                .collect(Collectors.toList());
+
+        List<Task> saved = taskRepository.saveAll(subtasks);
+
+        return saved.stream()
+                .map(s -> new TaskResponse(
+                        s.getId(),
+                        s.getTitle(),
+                        s.getDescription(),
+                        s.getPriority(),
+                        s.getStatus(),
+                        s.getDueDate(),
+                        s.getCreatedAt()
+                ))
+                .toList();
+    }
 }
 

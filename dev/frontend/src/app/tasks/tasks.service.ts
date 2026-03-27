@@ -23,5 +23,10 @@ export class TasksService {
   }): Observable<Task> {
     return this.http.post<Task>(`${this.baseUrl}/tasks`, payload);
   }
+
+  generateSubtasks(id: number, useAi: boolean = false): Observable<Task[]> {
+    const url = `${this.baseUrl}/tasks/${id}/subtasks${useAi ? '?ai=true' : ''}`;
+    return this.http.post<Task[]>(url, {});
+  }
 }
 

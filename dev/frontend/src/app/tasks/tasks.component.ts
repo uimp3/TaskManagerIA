@@ -120,5 +120,24 @@ export class TasksComponent implements OnInit {
       }
     });
   }
+
+  deleteTask(task: Task): void {
+    // optimistic UI: remove immediately
+    const current = this.tasks();
+    this.tasks.set(current.filter(t => t.id !== task.id));
+
+    this.tasksService.delete(task.id).subscribe({
+      next: () => {
+        // nothing else needed; already removed
+      },
+      error: (err) => {
+        // restore list on error
+        this.tasks.set(current);
+        // eslint-disable-next-line no-console
+        console.error(err);
+        this.error.set('No se pudo eliminar la tarea.');
+      }
+    });
+  }
 }
 

@@ -28,5 +28,9 @@ export class TasksService {
     const url = `${this.baseUrl}/tasks/${id}/subtasks${useAi ? '?ai=true' : ''}`;
     return this.http.post<Task[]>(url, {});
   }
+
+  delete(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/tasks/${id}`);
+  }
 }
 

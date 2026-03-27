@@ -89,6 +89,7 @@
             <button (click)="generateSubtasksFor(task, true)">
               Generar subtarea con IA
             </button>
+            <button (click)="deleteTask(task)">Eliminar</button>
             @if (subtasksLoading()[task.id]) {
               <span>Generando...</span>
             }

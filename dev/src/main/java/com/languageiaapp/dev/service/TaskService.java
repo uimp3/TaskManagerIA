@@ -140,5 +140,12 @@ public class TaskService {
                 ))
                 .toList();
     }
+
+    @Transactional
+    public void deleteTask(Long taskId) {
+        Task task = taskRepository.findById(taskId)
+                .orElseThrow(() -> new IllegalArgumentException("Task not found"));
+        taskRepository.delete(task);
+    }
 }
 

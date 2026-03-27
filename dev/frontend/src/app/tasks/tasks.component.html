@@ -83,11 +83,11 @@
           </div>
 
           <div class="actions">
-            <button (click)="generateSubtasksFor(task)">
+            <!-- <button (click)="generateSubtasksFor(task)">
               Generar subtareas
-            </button>
+            </button> -->
             <button (click)="generateSubtasksFor(task, true)">
-              Generar con IA
+              Generar subtarea con IA
             </button>
             @if (subtasksLoading()[task.id]) {
               <span>Generando...</span>

@@ -57,4 +57,23 @@ class TaskSubtasksIntegrationTest {
                 .andExpect(jsonPath("$", Matchers.hasSize(2)))
                 .andExpect(jsonPath("$[*].title", Matchers.hasItems("Subtarea A", "Subtarea B")));
     }
+
+    @Test
+    void whenTaskHasCommaSeparatedDescription_thenGeneratesSubtasks() throws Exception {
+        User fixedUser = userRepository.findById(FixedUserContext.FIXED_USER_ID)
+                .orElseGet(() -> userRepository.save(
+                        new User(FixedUserContext.FIXED_USER_ID, FixedUserContext.FIXED_USER_EMAIL)
+                ));
+
+        Task parent = taskRepository.save(
+                new Task(fixedUser, "Subtarea A, Subtarea B, Subtarea C", null, TaskPriority.NONE, TaskStatus.PENDING, null)
+        );
+
+        MockMvc mockMvc = webAppContextSetup(webApplicationContext).build();
+
+        mockMvc.perform(post("/tasks/" + parent.getId() + "/subtasks").accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$", Matchers.hasSize(3)))
+                .andExpect(jsonPath("$[*].title", Matchers.hasItems("Subtarea A", "Subtarea B", "Subtarea C")));
+    }
 }

@@ -104,14 +104,17 @@ public class TaskService {
         List<String> titles;
         if (useAI) {
             List<String> aiResult = openAIClient.extractSubtaskTitles(description);
-            titles = aiResult == null || aiResult.isEmpty() ? Arrays.stream(description.split("[\\n\\r;\\.]+"))
+            titles = aiResult == null || aiResult.isEmpty() ? Arrays.stream(description.split("[\\n\\r;,;\\.]+"))
                     .map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toList()) : aiResult;
         } else {
-            titles = Arrays.stream(description.split("[\\n\\r;\\.]+"))
+            titles = Arrays.stream(description.split("[\\n\\r;,;\\.]+"))
                     .map(String::trim)
                     .filter(s -> !s.isEmpty())
                     .collect(Collectors.toList());
         }
+
+        System.out.println("Parent Task Description: " + description);
+        System.out.println("Generated Titles: " + titles);
 
         if (titles.isEmpty()) {
             return List.of();

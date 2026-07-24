@@ -1,10 +1,12 @@
 package com.languageiaapp.dev.tasks;
 
+import com.languageiaapp.dev.config.TestcontainersConfig;
 import com.languageiaapp.dev.dto.CreateTaskRequest;
 import com.languageiaapp.dev.enums.TaskPriority;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.context.WebApplicationContext;
@@ -21,6 +23,7 @@ import java.time.LocalDate;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 @SpringBootTest
+@Import(TestcontainersConfig.class)
 class TaskCreationIntegrationTest {
 
 	@Autowired

@@ -6,9 +6,12 @@ import com.languageiaapp.dev.entity.Task;
 import com.languageiaapp.dev.entity.User;
 import com.languageiaapp.dev.enums.TaskPriority;
 import com.languageiaapp.dev.enums.TaskStatus;
+import com.languageiaapp.dev.mapper.TaskMapper;
 import com.languageiaapp.dev.security.FixedUserContext;
 import com.languageiaapp.dev.repository.TaskRepository;
 import com.languageiaapp.dev.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +23,8 @@ import java.util.stream.Collectors;
 
 @Service
 public class TaskService {
+
+    private static final Logger log = LoggerFactory.getLogger(TaskService.class);
 
     private final TaskRepository taskRepository;
     private final UserRepository userRepository;
@@ -57,15 +62,7 @@ public class TaskService {
 
         Task saved = taskRepository.save(task);
 
-        return new TaskResponse(
-                saved.getId(),
-                saved.getTitle(),
-                saved.getDescription(),
-                saved.getPriority(),
-                saved.getStatus(),
-                saved.getDueDate(),
-                saved.getCreatedAt()
-        );
+        return TaskMapper.toResponse(saved);
     }
 
     @Transactional(readOnly = true)
@@ -73,15 +70,7 @@ public class TaskService {
         User user = getOrCreateFixedUser();
         return taskRepository.findByUser_IdOrderByCreatedAtDesc(user.getId())
                 .stream()
-                .map(saved -> new TaskResponse(
-                        saved.getId(),
-                        saved.getTitle(),
-                        saved.getDescription(),
-                        saved.getPriority(),
-                        saved.getStatus(),
-                        saved.getDueDate(),
-                        saved.getCreatedAt()
-                ))
+                .map(TaskMapper::toResponse)
                 .toList();
     }
 
@@ -113,8 +102,8 @@ public class TaskService {
                     .collect(Collectors.toList());
         }
 
-        System.out.println("Parent Task Description: " + description);
-        System.out.println("Generated Titles: " + titles);
+        log.debug("Parent Task Description: {}", description);
+        log.debug("Generated Titles: {}", titles);
 
         if (titles.isEmpty()) {
             return List.of();
@@ -129,15 +118,7 @@ public class TaskService {
         List<Task> saved = taskRepository.saveAll(subtasks);
 
         return saved.stream()
-                .map(s -> new TaskResponse(
-                        s.getId(),
-                        s.getTitle(),
-                        s.getDescription(),
-                        s.getPriority(),
-                        s.getStatus(),
-                        s.getDueDate(),
-                        s.getCreatedAt()
-                ))
+                .map(TaskMapper::toResponse)
                 .toList();
     }
 

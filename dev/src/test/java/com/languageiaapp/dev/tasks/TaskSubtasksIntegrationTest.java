@@ -1,5 +1,6 @@
 package com.languageiaapp.dev.tasks;
 
+import com.languageiaapp.dev.config.TestcontainersConfig;
 import com.languageiaapp.dev.entity.Task;
 import com.languageiaapp.dev.entity.User;
 import com.languageiaapp.dev.enums.TaskPriority;
@@ -12,6 +13,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.context.WebApplicationContext;
@@ -22,6 +24,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
+@Import(TestcontainersConfig.class)
 class TaskSubtasksIntegrationTest {
 
     @Autowired
@@ -66,7 +69,7 @@ class TaskSubtasksIntegrationTest {
                 ));
 
         Task parent = taskRepository.save(
-                new Task(fixedUser, "Subtarea A, Subtarea B, Subtarea C", null, TaskPriority.NONE, TaskStatus.PENDING, null)
+                new Task(fixedUser, "Tarea principal", "Subtarea A, Subtarea B, Subtarea C", TaskPriority.NONE, TaskStatus.PENDING, null)
         );
 
         MockMvc mockMvc = webAppContextSetup(webApplicationContext).build();

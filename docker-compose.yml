@@ -15,9 +15,9 @@ services:
       retries: 10
 
   backend:
-    build: .
+    build: ./dev
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/languageiadb?useSSL=false&serverTimezone=UTC
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/languageiadb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-1234}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}

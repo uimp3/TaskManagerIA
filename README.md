@@ -12,28 +12,33 @@ Aplicación web de gestión de tareas con soporte de IA para descomponer tareas 
 ## Estructura del proyecto
 
 ```
-dev/
-├── src/main/java/com/languageiaapp/dev/
-│   ├── controller/       # Endpoints REST
-│   ├── service/          # Lógica de negocio (TaskService, OpenAIClient)
-│   ├── mapper/           # Entity -> DTO
-│   ├── repository/       # Spring Data JPA
-│   ├── entity/           # Entidades JPA
-│   ├── dto/               # Request/Response
-│   ├── enums/            # TaskPriority, TaskStatus
-│   ├── security/         # Usuario fijo (sin login real todavía)
-│   └── exception/        # Manejo global de errores
-├── src/main/resources/
-│   ├── db/migration/     # Migraciones Flyway (V1__init_schema.sql, ...)
-│   └── application.properties
-├── src/test/java/.../    # Tests de integración (Testcontainers)
-├── frontend/
-│   └── src/app/
-│       ├── features/tasks/   # Feature de tareas (componente, servicio, modelo)
-│       └── environments/     # environment.ts / environment.prod.ts
+├── dev/                    # Backend (Spring Boot)
+│   ├── src/main/java/com/languageiaapp/dev/
+│   │   ├── controller/       # Endpoints REST
+│   │   ├── service/          # Lógica de negocio (TaskService, OpenAIClient)
+│   │   ├── mapper/           # Entity -> DTO
+│   │   ├── repository/       # Spring Data JPA
+│   │   ├── entity/           # Entidades JPA
+│   │   ├── dto/               # Request/Response
+│   │   ├── enums/            # TaskPriority, TaskStatus
+│   │   ├── security/         # Usuario fijo (sin login real todavía)
+│   │   └── exception/        # Manejo global de errores
+│   ├── src/main/resources/
+│   │   ├── db/migration/     # Migraciones Flyway (V1__init_schema.sql, ...)
+│   │   └── application.properties
+│   ├── src/test/java/.../    # Tests de integración (Testcontainers)
+│   ├── Dockerfile
+│   ├── Historias_de_usuario.md
+│   └── tickets/
+├── frontend/                # Frontend (Angular)
+│   ├── src/app/
+│   │   ├── features/tasks/   # Feature de tareas (componente, servicio, modelo)
+│   │   └── environments/     # environment.ts / environment.prod.ts
+│   ├── Dockerfile
+│   └── nginx.conf
+├── docs/screenshots/
 ├── docker-compose.yml
-├── Dockerfile             # backend
-└── frontend/Dockerfile    # frontend (build + nginx)
+└── .env.example
 ```
 
 ## Funcionalidades
@@ -52,7 +57,7 @@ dev/
 | IA: resumir tarea | ⬜ Pendiente |
 | Registro / Login | ⬜ Pendiente (usuario fijo simulado) |
 
-El detalle de cada historia está en [Historias_de_usuario.md](Historias_de_usuario.md) y el seguimiento de tickets en [tickets/](tickets/).
+El detalle de cada historia está en [Historias_de_usuario.md](dev/Historias_de_usuario.md) y el seguimiento de tickets en [tickets/](dev/tickets/).
 
 ## Requisitos
 
@@ -72,13 +77,14 @@ Esto levanta MySQL, el backend (`:8085`) y el frontend servido por nginx (`:4200
 
 ### Opción B — Backend y frontend por separado
 
-**Backend** (requiere MySQL local en `localhost:3306`, base `languageiadb`, usuario/clave según [application.properties](src/main/resources/application.properties)):
+**Backend** (requiere MySQL local en `localhost:3306`, base `languageiadb`, usuario/clave según [application.properties](dev/src/main/resources/application.properties)):
 
 ```bash
+cd dev
 ./mvnw spring-boot:run
 ```
 
-El esquema lo crea Flyway automáticamente al arrancar (ver `src/main/resources/db/migration/`).
+El esquema lo crea Flyway automáticamente al arrancar (ver `dev/src/main/resources/db/migration/`).
 
 **Frontend**:
 
@@ -100,6 +106,7 @@ Disponible en `http://localhost:4200`.
 ## Tests
 
 ```bash
+cd dev
 ./mvnw test
 ```
 
